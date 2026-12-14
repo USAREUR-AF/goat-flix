@@ -1,0 +1,27 @@
+[package]
+name = "goat-crust-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GOAT Pattern 3 Zenoh 1.x mTLS STANAG 4609 FMV client SDK"
+
+[features]
+default = ["openh264"]
+openh264 = ["goat-crust-stanag4609/openh264"]
+ffmpeg = ["goat-crust-stanag4609/ffmpeg"]
+
+[dependencies]
+goat-crust-klv = { path = "../goat-crust-klv" }
+goat-crust-stanag4609 = { path = "../goat-crust-stanag4609", default-features = false }
+zenoh = "1.10"
+tokio = { version = "1.43", features = ["rt-multi-thread", "net", "time", "sync"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false }
+rustls-pki-types = "1.12"
+p12-keystore = "0.4"
+base64 = "0.22"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+indexmap = "2.7"

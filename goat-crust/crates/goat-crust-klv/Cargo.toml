@@ -1,0 +1,10 @@
+[package]
+name = "goat-crust-klv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust MISB ST 0601, ST 0102, ST 0903 VMTI, and ST 1201 IMAPB KLV codec"
+
+[dependencies]
+indexmap = { version = "2.7", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }

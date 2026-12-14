@@ -1,0 +1,19 @@
+[package]
+name = "goat-crust-stanag4609"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "STANAG 4609 MPEG-TS demuxer/muxer, WGS-84 footprint ray-caster, and zero-OS-dep video codecs"
+
+[features]
+default = ["openh264"]
+openh264 = ["dep:openh264"]
+ffmpeg = ["dep:ffmpeg-next"]
+
+[dependencies]
+goat-crust-klv = { path = "../goat-crust-klv" }
+indexmap = { version = "2.7", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+openh264 = { version = "0.9", optional = true }
+ffmpeg-next = { version = "7.1", optional = true }

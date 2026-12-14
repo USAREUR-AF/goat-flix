@@ -1,0 +1,85 @@
+name: CI & 4-Target Release Matrix
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.label }} (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 1. Windows x64 (NO Windows on ARM)
+          - label: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: goat-crust-windows-x64.exe
+            run_tests: true
+
+          # 2. Linux x64
+          - label: Linux x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            artifact: goat-crust-linux-x64
+            run_tests: true
+
+          # 3. Linux ARM64 (Raspberry Pi 4 Cortex-A72 & Pi 5 Cortex-A76 64-bit; NO 32-bit/pre-Pi4)
+          - label: Linux ARM64 (Pi 4+)
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            artifact: goat-crust-linux-arm64-pi4
+            run_tests: true
+
+          # 4. macOS ARM64 (Apple Silicon Darwin M1-M4 ONLY; NO Intel Mac)
+          - label: macOS Apple Silicon (Darwin)
+            os: macos-14
+            target: aarch64-apple-darwin
+            artifact: goat-crust-macos-arm64-darwin
+            run_tests: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build zero-OS-dependency release binary
+        run: cargo build --release --target ${{ matrix.target }} -p goat-crust-app
+
+      - name: Run workspace unit & mTLS E2E tests
+        if: matrix.run_tests
+        run: cargo test --workspace --target ${{ matrix.target }}
+
+      - name: Stage release binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/goat-crust.exe" "dist/${{ matrix.artifact }}"
+          else
+            cp "target/${{ matrix.target }}/release/goat-crust" "dist/${{ matrix.artifact }}"
+            chmod +x "dist/${{ matrix.artifact }}"
+          fi
+
+      - name: Upload platform binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}

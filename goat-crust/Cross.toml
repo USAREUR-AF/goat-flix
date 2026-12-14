@@ -1,0 +1,15 @@
+# Cross-compilation container configuration for Raspberry Pi 4+ / Pi 5 (64-bit ARMv8-A Linux).
+# Note: Only build-time C headers are installed in the build container so cargo/cc can compile
+# bundled OpenH264; the resulting `goat-crust` binary has ZERO non-OS runtime dependencies
+# (X11/Wayland/GL are loaded dynamically via dlopen at runtime when GUI mode is launched).
+
+[target.aarch64-unknown-linux-gnu]
+pre-build = [
+    "dpkg --add-architecture arm64",
+    "apt-get update && apt-get install --assume-yes --no-install-recommends gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libc6-dev-arm64-cross",
+]
+
+[target.x86_64-unknown-linux-gnu]
+pre-build = [
+    "apt-get update && apt-get install --assume-yes --no-install-recommends build-essential",
+]

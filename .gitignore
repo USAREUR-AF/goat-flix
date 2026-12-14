@@ -1,0 +1,28 @@
+# Rust build outputs (all sub-projects)
+**/target/
+**/*.rs.bk
+*.pdb
+
+# Java build outputs (all sub-projects)
+**/build/
+**/out/
+**/*.class
+**/*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+.gradle/
+dependency-reduced-pom.xml
+
+# Generated sample / scratch streams
+**/samples/*.ts
+*.log
+
+# IDE and OS metadata
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+agy*
+error*

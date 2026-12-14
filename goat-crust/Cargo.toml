@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/goat-crust-klv",
+    "crates/goat-crust-stanag4609",
+    "crates/goat-crust-sdk",
+    "crates/goat-crust-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/USAREUR-AF/goat-flix"
+authors = ["GOAT / FMV-SIM Team"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

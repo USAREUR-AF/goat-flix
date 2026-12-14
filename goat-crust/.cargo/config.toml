@@ -1,0 +1,4 @@
+# Enforce static C runtime (/MT) on Windows x64 so `goat-crust.exe` does not even require
+# the Microsoft Visual C++ Redistributable (`VCRUNTIME140.dll`) to be installed on clean Windows hosts.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
