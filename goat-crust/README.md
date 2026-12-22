@@ -311,6 +311,8 @@ receiver.start()?;
 
 ## Running the Demo Applications
 
+> The private keys in `certs/` are public. Use them only for loopback tests. For external connections, use credentials issued by your deployment and exclude the demo CA from its trust store.
+
 ### Quickest Start: 1-Click Local mTLS Loopback Demo
 
 If you do not have an external GOAT `zenohd` router running yet, run the built-in loopback mode. It starts `EmbeddedZenohRouter` in-process with real mutual TLS using the test certificates in `certs/`, opens the **3-Panel Receiver Demo**, and starts the **Transmitter Demo** streaming **`data/baltic_recon_demo_short.ts`** (`SKYDIO-01` 720p HD recon feed) into it:

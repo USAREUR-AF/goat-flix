@@ -173,9 +173,8 @@ mod tests {
         dec.decode_access_unit(0x1B, &explosion_sps_pps)
             .expect("SPS+PPS decode must succeed");
 
-        // Also verify live `baltic_recon_explosion.ts` recording if available locally
-        let exp_path = PathBuf::from(r"D:\DEV\PROJECTS\fmv-sim\data\recordings\baltic_recon_explosion.ts");
-        if exp_path.is_file() {
+        // Set GOAT_CRUST_EXPLOSION_TS to the optional local recording.
+        if let Some(exp_path) = std::env::var_os("GOAT_CRUST_EXPLOSION_TS") {
             let raw = std::fs::read(&exp_path).expect("read explosion ts");
             let slice_len = raw.len().min(TS_PACKET_SIZE * 15_000);
             let mut demux = MpegTsDemuxer::new();

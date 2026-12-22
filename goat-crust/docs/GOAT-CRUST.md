@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-**`goat-crust`** is a proposed parallel, standalone **Rust (2021/2024 Edition)** SDK, CLI, and desktop reference suite that ports **[goat-cast](file:///D:/DEV/PROJECTS/goat-cast)** (Java 17) to native code while maintaining **100% wire-level interoperability** with existing Java `goat-cast` clients, SkyLord's `FMV - GOAT` pipeline, and production Eclipse Zenoh 1.x (`zenohd`) routers.
+**`goat-crust`** is a proposed parallel, standalone **Rust (2021/2024 Edition)** SDK, CLI, and desktop reference suite that ports **[goat-cast](https://github.com/USAREUR-AF/goat-cast)** (Java 17) to native code while maintaining **100% wire-level interoperability** with existing Java `goat-cast` clients, SkyLord's `FMV - GOAT` pipeline, and production Eclipse Zenoh 1.x (`zenohd`) routers.
 
 ### Core Assessment Verdict: **High Feasibility, High Architectural Leverage**
 
@@ -12,7 +12,7 @@ At the same time, Java `goat-cast` currently ships native FFmpeg (`javacpp`) bin
 
 | Metric | Java `goat-cast` (Current Baseline) | Rust `goat-crust` (Projected) |
 | :--- | :--- | :--- |
-| **Repository Location** | `D:\DEV\PROJECTS\goat-cast` | `D:\DEV\PROJECTS\goat-flix\goat-crust` |
+| **Repository Location** | [goat-cast](https://github.com/USAREUR-AF/goat-cast) | `goat-crust/` |
 | **Total Project Source Size** | `83` Java files / **`18,801` LOC** | `~28` Rust files / **`~5,800–6,800` LOC** (~65% less code to maintain) |
 | **Zenoh 1.x mTLS Stack** | Custom vendored `io.mdudel.zenoh.purejava` (`11,481` LOC) | Official first-party `zenoh = "1.10"` (`rustls` + `ring`, zero OpenSSL) |
 | **Embedded Test Router** | Custom subset `EmbeddedZenohRouter.java` (`385` LOC) | Native in-process `zenoh::open` with `mode: "router"` (full spec) |
@@ -48,7 +48,7 @@ Per project scope, `goat-crust` targets **4 explicit 64-bit platform triples** a
 
 ## 3. Baseline Codebase Audit (`goat-cast` → `goat-crust` Mapping)
 
-Inspection of `D:\DEV\PROJECTS\goat-cast` breaks the existing `18,801` LOC down into five functional layers:
+Inspection of [goat-cast](https://github.com/USAREUR-AF/goat-cast) breaks the existing `18,801` LOC down into five functional layers:
 
 | Java Package / Module | Files | Java LOC | Role in `goat-cast` | Disposition in `goat-crust` | Est. Rust LOC |
 | :--- | :---: | :---: | :--- | :--- | :---: |
@@ -222,7 +222,7 @@ Java `goat-cast` ships a single uber-jar (`GoatCastLauncher`) with four modes: i
 
 ## 5. Repository & Cargo Workspace Structure
 
-Self-contained Cargo workspace inside the `goat-flix` monorepo at **`D:\DEV\PROJECTS\goat-flix\goat-crust`**:
+Self-contained Cargo workspace inside the `goat-flix` monorepo at **`goat-crust/`**:
 
 ```text
 goat-crust/
@@ -331,7 +331,7 @@ Total estimated engineering effort: **~12–16 focused engineering days** across
 
 | Phase | Milestone & Deliverables | Key Verification Gate | Est. Effort |
 | :--- | :--- | :--- | :---: |
-| **Phase 1: Workspace & `goat-crust-klv`** | Scaffold `D:\DEV\PROJECTS\goat-flix\goat-crust` workspace; implement SMPTE 336M BER-TLV framing, CRC-16, ST 1201 `IMAPB`, MISB ST 0601 (Tags 1–143 + encoder), ST 0102 Security, and ST 0903 VMTI (`VTargetSeries`, `LocationPack`). | `cargo test -p goat-crust-klv` parses all 643 KLV packets from `baltic_recon_demo_short.ts` (47 tags/frame) matching `jMISB` output within `1e-6`, and round-trips encoded ST 0601+0102+0903 buffers. | **3–4 days** |
+| **Phase 1: Workspace & `goat-crust-klv`** | Scaffold `goat-crust/` workspace; implement SMPTE 336M BER-TLV framing, CRC-16, ST 1201 `IMAPB`, MISB ST 0601 (Tags 1–143 + encoder), ST 0102 Security, and ST 0903 VMTI (`VTargetSeries`, `LocationPack`). | `cargo test -p goat-crust-klv` parses all 643 KLV packets from `baltic_recon_demo_short.ts` (47 tags/frame) matching `jMISB` output within `1e-6`, and round-trips encoded ST 0601+0102+0903 buffers. | **3–4 days** |
 | **Phase 2: `goat-crust-stanag4609` & Codecs** | Port `MpegTsDemuxer` (RTP strip, PAT/PMT, Async `0x06` & Sync `0x15` KLV, self-contained IDR AU bundler), `FmvFootprintProjector`, `Stanag4609TsFileStreamer`, pure-Rust TS muxer, `openh264` decoder/encoder, `tiny-skia` `generate-sample`, and optional `ffmpeg-next` backend. | Demuxes & decodes all 643 H.264 frames (`1280x720`) from `baltic_recon_demo_short.ts`; `generate-sample` creates a valid STANAG 4609 `.ts` playable in VLC, FFplay, and Java `goat-cast`. | **3–4 days** |
 | **Phase 3: `goat-crust-sdk` & Cross-Language Interop** | Implement `ZenohEndpointConfig` (PEM + PKCS#12 + `trust_server_cert`), `GoatFmvPayloadFormatter`, `GoatCastTransmitter`, `GoatCastReceiver`, `EmbeddedZenohRouter`, and headless `goat-crust tx --cli`. | Full `e2e_mtls_interop` test suite passes (unauthenticated mTLS client rejected; `> 64 KiB` IDR keyframe delivered; **bidirectional live test against Java `goat-cast-1.0.0-all.jar`** passes). | **2–3 days** |
 | **Phase 4: `goat-crust-app` (`eframe`/`egui` GUI Suite)** | Build dark-slate Suite Launcher, Transmitter GUI, 3-Panel Receiver GUI (Live Video + Interactive 2D WGS-84 Footprint/VMTI Map + 47-row KLV Table), multi-DPI taskbar icons, and 1-click `loopback` mode. | `goat-crust`, `goat-crust tx`, `goat-crust rx`, and `goat-crust loopback` match all Java demo workflows at 60 fps UI / 30 fps video. | **3 days** |
@@ -341,7 +341,7 @@ Total estimated engineering effort: **~12–16 focused engineering days** across
 
 ## 9. Locked-In Architectural Decisions
 
-1. **Repository Location & Crate Naming**: Sub-project Cargo workspace inside the `goat-flix` monorepo at **`D:\DEV\PROJECTS\goat-flix\goat-crust`**, producing top-level binary `goat-crust` and library crate `goat_crust_sdk` (re-exporting `goat_crust_stanag4609` and `goat_crust_klv`).
+1. **Repository Location & Crate Naming**: Sub-project Cargo workspace inside the `goat-flix` monorepo at **`goat-crust/`**, producing top-level binary `goat-crust` and library crate `goat_crust_sdk` (re-exporting `goat_crust_stanag4609` and `goat_crust_klv`).
 2. **Zero-OS-Dependency Rule**: All default builds and release binaries must run out-of-the-box with **nothing extra installed in the OS**—statically bundling `openh264` (H.264 decode/encode), `rustls` + `ring` (mTLS), pure-Rust PKCS#12/KLV/TS codecs, embedded icons/fonts, and `dlopen`/`xdg-portal` Linux windowing. `--features ffmpeg` remains strictly opt-in and off by default.
 3. **4-Target Platform Scope (Darwin = Apple Silicon Only)**:
    - `x86_64-pc-windows-msvc` (Windows x64)
